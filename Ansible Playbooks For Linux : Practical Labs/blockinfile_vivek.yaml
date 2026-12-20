@@ -1,0 +1,49 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+- name: Manage Nginx Configuration File
+  hosts: localhost
+  become: true          # needed to edit /etc/nginx/nginx.conf
+  tasks:
+    - name: Add a new block of text
+      blockinfile:
+        path: /etc/nginx/nginx.conf
+        marker: "# {mark} OF NEW BLOCK"
+        marker_begin: "START"
+        marker_end: "END"
+        block: |
+          # New block of text
+          location /api {
+              proxy_pass http://backend_servers;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          }
+      register: block_result
+
+    - name: Print the blockinfile result
+      debug:
+        var: block_result
+
+    - name: Replace the block of text between markers
+      blockinfile:
+        path: /etc/nginx/nginx.conf
+        marker: "# {mark} OF NEW BLOCK"
+        marker_begin: "START"
+        marker_end: "END"
+        block: |
+          # Updated block of text
+          location /api {
+              proxy_pass http://new_backend_servers;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          }
+      register: replace_result
+
+    - name: Remove the block of text between markers
+      blockinfile:
+        path: /etc/nginx/nginx.conf
+        marker: "# {mark} OF NEW BLOCK"
+        marker_begin: "START"
+        marker_end: "END"
+        state: absent
+      register: remove_result
