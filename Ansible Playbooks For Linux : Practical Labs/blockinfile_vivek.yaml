@@ -3,8 +3,11 @@
   hosts: localhost
   become: 'yes'          # needed to edit /etc/nginx/nginx.conf
   become_user: root
+        
   tasks:
     - name: Add a new block of text
+      become: 'yes'
+      become_user: root
       blockinfile:
         path: /etc/nginx/nginx.conf
         marker: "# {mark} OF NEW BLOCK"
@@ -25,6 +28,8 @@
         var: block_result
 
     - name: Replace the block of text between markers
+      become: 'yes'
+      become_user: root
       blockinfile:
         path: /etc/nginx/nginx.conf
         marker: "# {mark} OF NEW BLOCK"
@@ -41,6 +46,8 @@
       register: replace_result
 
     - name: Remove the block of text between markers
+      become: 'yes'
+      become_user: root
       blockinfile:
         path: /etc/nginx/nginx.conf
         marker: "# {mark} OF NEW BLOCK"
