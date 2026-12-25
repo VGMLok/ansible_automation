@@ -1,0 +1,16 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
+- name: Fetch example logs from remote hosts
+  hosts: all
+  remote_user: ec2-user
+  become: 'yes'
+  become_user: root
+  vars:
+    ansible_python_interpreter: /usr/bin/python3.9
+
+  tasks:
+    - name: Fetch example log file from remote host
+      fetch:
+        src: /root/getversion.sh
+        dest: /etc/nginx/
+        flat: yes

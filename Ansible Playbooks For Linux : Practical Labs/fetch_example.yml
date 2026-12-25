@@ -1,22 +1,30 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Generate example logs on remote hosts
   hosts: all
+  remote_user: ec2-user
+  become: 'yes'
+  become_user: root
+  vars:
+    ansible_python_interpreter: /usr/bin/python3.9
+
   tasks:
     - name: Create log directory if it doesn't exist
       file:
-        path: /var/log/
+        path: /etc/test/
         state: directory
     
     - name: Generate example log file
       ansible.builtin.shell: |
-        echo "This is a sample log file." > /var/log/example.log
+        echo "This is a sample log file." > /etc/test/example.log
 
----
 - name: Fetch example logs from remote hosts
   hosts: all
+  become: 'yes'
+  become_user: root
   tasks:
     - name: Fetch example log file from remote host
       fetch:
-        src: /var/log/example.log
-        dest: /tmp/logs/
-        flat: no
+        src: /etc/test/example.log
+        dest: /etc/nginx
+        flat: yes
