@@ -1,4 +1,5 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Gather and display OS family
   hosts: all
   gather_facts: yes
