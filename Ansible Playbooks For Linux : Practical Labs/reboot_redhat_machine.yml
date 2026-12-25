@@ -19,7 +19,7 @@
           apt:
             update_cache: yes
             upgrade: dist 
-          when: ansible_os_family == 'Redhat'
+          when: ansible_os_family == 'RedHat'
 
         - name: Reboot the server
           reboot:
@@ -35,4 +35,4 @@
           debug:
             var: uptime_result.stdout
 
-      when: ansible_os_family == 'Redhat'  # Adjust this condition as needed for your environment
+      when: ansible_os_family == 'RedHat'  # Adjust this condition as needed for your environment
