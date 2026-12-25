@@ -1,0 +1,18 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+- name: Installing Python3-apt
+  hosts: all
+  remote_user: ec2-user
+  become: 'yes'
+  become_user: root
+  vars:
+    ansible_python_interpreter: /usr/bin/python3.9
+
+  tasks:
+    - name: Ensure Python3-apt is at the Latest Version
+      yum:
+        name: python3-apt
+        state: latest
+    - name: Ensure Apache is Running
+      service:
+        name: python3-apt
+        state: started
