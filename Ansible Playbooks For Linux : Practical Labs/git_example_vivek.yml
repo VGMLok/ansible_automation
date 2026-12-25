@@ -16,10 +16,11 @@
         update: yes
         version: master
 
-    - name: Print the contents of a file from the repository
-      ansible.builtin.shell: cat /tmp/ansible-examples/README.md
+    - name: Read a file from the repository
+      ansible.builtin.command: cat /tmp/ansible-examples/mongodb/hosts
       register: readme_contents
+      changed_when: false
 
     - name: Display the contents of the file
-      debug:
-        msg: "{{ readme_contents.stdout }}"
+      ansible.builtin.debug:
+        msg: "{{ readme_contents.stdout_lines }}"
