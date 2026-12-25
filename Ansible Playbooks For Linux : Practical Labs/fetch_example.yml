@@ -26,5 +26,5 @@
     - name: Fetch example log file from remote host
       fetch:
         src: /etc/test/example.log
-        dest: /etc/nginx
+        dest: /etc/nginx/
         flat: yes
