@@ -8,7 +8,7 @@
     ansible_python_interpreter: /usr/bin/python3.9
 
   tasks:
-    - name: Ensure Python3-apt is at the Latest Version
+    - name: Ensure Python3-apt is at the Latest Version # This is for Debian family
       yum:
         name: python3-apt
         state: latest
