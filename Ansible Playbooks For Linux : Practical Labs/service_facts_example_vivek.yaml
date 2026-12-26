@@ -1,0 +1,54 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
+- name: Install and manage Nginx and Apache services
+  hosts: all
+  become: yes
+  tasks:
+    - name: Update dnf package index
+      ansible.builtin.dnf:
+        update_cache: yes
+
+    - name: Install Nginx and Apache
+      ansible.builtin.dnf:
+        name:
+          - nginx
+          - httpd
+        state: present
+
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes
+
+- name: Gather and use service facts
+  hosts: all
+  become: yes
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Print all service facts
+      ansible.builtin.debug:
+        var: ansible_facts.services
+
+    - name: Ensure Nginx service is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+    - name: Ensure Apache service is stopped
+      ansible.builtin.service:
+        name: httpd
+        state: stopped
+
+    - name: Refresh service facts
+      ansible.builtin.service_facts:
+
+    - name: Print status of Nginx service
+      ansible.builtin.debug:
+        msg: "Nginx is {{ ansible_facts.services.get('nginx.service', {}).get('state', 'unknown') }}"
+
+    - name: Print status of Apache service
+      ansible.builtin.debug:
+        msg: "Apache is {{ ansible_facts.services.get('httpd.service', {}).get('state', 'unknown') }}"

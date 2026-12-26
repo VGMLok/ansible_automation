@@ -1,20 +1,21 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Install and manage Nginx and Apache services
   hosts: all
   become: yes
   tasks:
-    - name: Update the apt package index
-      apt:
+    - name: Update the dnf package index
+      dnf:
         update_cache: yes
 
     - name: Install Nginx
-      apt:
+      dnf:
         name: nginx
         state: present
 
     - name: Install Apache
-      apt:
-        name: apache2
+      dnf:
+        name: httpd
         state: present
 
     - name: Start and enable Nginx service
@@ -42,9 +43,9 @@
 
     - name: Ensure Apache service is stopped
       service:
-        name: apache2
+        name: httpd
         state: stopped
-      when: ansible_facts.services['apache2'].state != 'stopped'
+      when: ansible_facts.services['httpd'].state != 'stopped'
 
     - name: Print status of Nginx service
       debug:
@@ -52,4 +53,4 @@
 
     - name: Print status of Apache service
       debug:
-        msg: "Apache2 is {{ ansible_facts.services['apache2'].state }}"
+        msg: "Apache is {{ ansible_facts.services['httpd'].state }}"

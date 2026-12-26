@@ -1,0 +1,50 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
+- name: Schedule a weekly log cleanup
+  hosts: all
+  become: yes
+  become_user: root
+  gather_facts: yes
+
+  vars:
+    cron_package: "{{ 'cron' if ansible_os_family == 'Debian' else 'cronie' }}"
+    cron_service: "{{ 'cron' if ansible_os_family == 'Debian' else 'crond' }}"
+
+  tasks:
+    - name: Install cron
+      ansible.builtin.package:
+        name: "{{ cron_package }}"
+        state: present
+
+    - name: Enable and start cron
+      ansible.builtin.service:
+        name: "{{ cron_service }}"
+        state: started
+        enabled: yes
+
+    - name: Create cleanup directory
+      ansible.builtin.file:
+        path: /etc/test
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Copy cleanup script
+      ansible.builtin.copy:
+        src: /etc/nginx/cleanup_logs.sh
+        dest: /etc/test/cleanup_logs.sh
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Schedule a weekly log cleanup
+      ansible.builtin.cron:
+        name: "Weekly Log Cleanup"
+        minute: "30"
+        hour: "3"
+        day: "*"
+        month: "*"
+        weekday: "1"
+        job: "/etc/test/cleanup_logs.sh"
+        user: root
