@@ -1,5 +1,7 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Fetch configuration file from remote server
-  hosts: webservers
+  hosts: all
   tasks:
     - name: Fetch nginx configuration
       ansible.builtin.slurp:
