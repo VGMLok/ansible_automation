@@ -1,7 +1,7 @@
 #!/Users/vgmlok/ansible-venv/bin/ansible-playbook
 
 - name: Install, configure, and verify Nginx and MySQL
-  hosts: webservers
+  hosts: all
   become: yes
   roles:
     - geerlingguy.nginx
