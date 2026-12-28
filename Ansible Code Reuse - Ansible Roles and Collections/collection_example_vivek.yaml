@@ -1,0 +1,66 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+---
+- name: Show OS details and download a file
+  hosts: all
+  become: true
+  tasks:
+    - name: Print OS name and version
+      debug:
+        msg: "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: Download content from URL
+      get_url:
+        url: https://raw.githubusercontent.com/ansible/ansible/devel/README.md
+        dest: /tmp/ansible_readme.md
+        mode: "0644"
+
+- name: Install Docker and run Nginx container
+  hosts: all
+  become: true
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  tasks:
+    - name: Install Docker and Python requests
+      dnf:
+        name:
+          - docker
+          - python3-requests
+        state: present
+
+    - name: Ensure Docker service is started
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Run Nginx container
+      community.docker.docker_container:
+        name: nginx-1.1
+        image: nginx
+        ports:
+          - "8080:80"
+        state: started
+
+    - name: Get container status
+      community.docker.docker_container_info:
+        name: nginx-1.1
+      register: nginx_info
+
+    - name: Check that the container is running
+      assert:
+        that:
+          - nginx_info.exists
+          - nginx_info.container.State.Running
+
+    - name: Verify connection to Nginx
+      uri:
+        url: http://localhost:8080
+        status_code: 200
+      register: nginx_response
+      until: nginx_response.status == 200
+      retries: 5
+      delay: 3
+
+    - name: Print HTTP status
+      debug:
+        msg: "Nginx returned {{ nginx_response.status }}"
