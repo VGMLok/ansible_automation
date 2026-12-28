@@ -2,57 +2,66 @@
 
 - name: Install, configure, and verify Nginx and MySQL
   hosts: all
-  become: yes
+  become: true
+
+  # Amazon Linux 2023 is not covered by the MySQL role (4.3.4),
+  # so reuse its RHEL 9 variables and override the package names.
+  vars_files:
+    - ../roles/geerlingguy.mysql/vars/RedHat-9.yml
+  vars:
+    mysql_packages:
+      - mariadb105
+      - mariadb105-server
+      - mariadb105-server-utils
+
+    pre_tasks:
+    - name: Install pip
+      dnf:
+        name: python3-pip
+        state: present
+
+    - name: Install PyMySQL with pip
+      pip:
+        name: PyMySQL
+        state: present
+
   roles:
     - geerlingguy.nginx
     - geerlingguy.mysql
-  # Roles installed via Requirement.txt
 
   tasks:
     - name: Verify Nginx is installed
       command: nginx -v
       register: nginx_version
-      ignore_errors: yes
+      changed_when: false
 
-    - name: Check Nginx installation
+    - name: Show Nginx version
       debug:
         msg: "Nginx version: {{ nginx_version.stderr }}"
-      when: nginx_version.rc == 0
-      # displays the Nginx version if the previous command succeeds 
 
     - name: Verify Nginx service is running
       systemd:
         name: nginx
         state: started
-      register: nginx_service
-      ignore_errors: yes
 
-    - name: Check Nginx service status
+    - name: Confirm Nginx service status
       debug:
         msg: "Nginx service is running"
-      when: nginx_service.state == 'started'
-      # confirms the service status if it is in the 'started' state.
 
-    - name: Verify MySQL is installed
+    - name: Verify MySQL (MariaDB) is installed
       command: mysql --version
       register: mysql_version
-      ignore_errors: yes
+      changed_when: false
 
-    - name: Check MySQL installation
+    - name: Show MySQL version
       debug:
         msg: "MySQL version: {{ mysql_version.stdout }}"
-      when: mysql_version.rc == 0
-      # displays the MySQL version if the previous command succeeds 
 
-    - name: Verify MySQL service is running
+    - name: Verify MariaDB service is running
       systemd:
-        name: mysql
+        name: "{{ mysql_daemon }}"
         state: started
-      register: mysql_service
-      ignore_errors: yes
 
-    - name: Check MySQL service status
+    - name: Confirm MariaDB service status
       debug:
-        msg: "MySQL service is running"
-      when: mysql_service.state == 'started'
-      # task confirms the service status if it is in the 'started' state.
+        msg: "{{ mysql_daemon }} service is running"
