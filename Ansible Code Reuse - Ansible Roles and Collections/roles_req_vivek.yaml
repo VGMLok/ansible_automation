@@ -1,0 +1,18 @@
+---
+- name: geerlingguy.nginx
+  src: https://github.com/geerlingguy/ansible-role-nginx.git
+  scm: git
+  version: "3.2.0"
+
+- name: geerlingguy.mysql
+  src: https://github.com/geerlingguy/ansible-role-mysql.git
+  scm: git
+  version: "4.3.4"
+
+
+
+# ansible-galaxy install -r roles_req_vivek.yml
+
+# Check that the roles have been installed in the appropriate 
+# directory (typically ~/.ansible/roles or /etc/ansible/roles).
+# /Users/vgmlok/ansible-venv/ansible.cfg  -- Added the line: roles_path = /Users/vgmlok/ansible-venv/roles

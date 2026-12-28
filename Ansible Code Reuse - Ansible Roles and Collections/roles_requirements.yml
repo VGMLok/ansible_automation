@@ -9,3 +9,4 @@
 
 # Check that the roles have been installed in the appropriate 
 # directory (typically ~/.ansible/roles or /etc/ansible/roles).
+# /Users/vgmlok/ansible-venv/ansible.cfg  -- Added the line: roles_path = /Users/vgmlok/ansible-venv/roles
