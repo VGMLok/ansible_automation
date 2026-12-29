@@ -1,6 +1,7 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Demonstrate Hardlink with Ansible
-  hosts: webservers
+  hosts: all
   become: yes
   
   tasks:

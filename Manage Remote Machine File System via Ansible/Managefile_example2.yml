@@ -1,6 +1,7 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Manage Directory Operations
-  hosts: webservers
+  hosts: all
   become: yes
   tasks:
     - name: Create a Directory

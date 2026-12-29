@@ -1,6 +1,7 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Create and Verify Soft Link for CPU/Memory Usage
-  hosts: webservers 
+  hosts: all 
   
   tasks:
     - name: Create a symbolic link to /proc/cpuinfo

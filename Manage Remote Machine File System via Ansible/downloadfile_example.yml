@@ -1,7 +1,9 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
 
 - name: Download a file using get_url
-  hosts: webservers
+  hosts: all
+  become: true
+  become_user: root
   tasks:
     - name: Download jq utility
       get_url:

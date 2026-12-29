@@ -1,6 +1,7 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: File Management Playbook
-  hosts: webservers  # Replace with your target hosts or group
+  hosts: all  # Replace with your target hosts or group
   
   tasks:
     - name: Create an Empty File
