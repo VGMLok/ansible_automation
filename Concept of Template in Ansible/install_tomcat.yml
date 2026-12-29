@@ -45,7 +45,7 @@
 
   - name: Replacing default port with required port
     template:
-      src: server.xml.j2
+      src: /etc/apache_testing/server.xml.j2
       dest: /usr/local/tomcat/conf/server.xml 
 
   - name: Starting Tomcat process

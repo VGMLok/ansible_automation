@@ -1,0 +1,79 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+---
+- name: Install and configure Tomcat
+  hosts: all
+  remote_user: ec2-user
+  become: true
+
+  vars:
+    tomcat_version: 11.0.30
+    tomcat_port: 8090
+    tomcat_home: /usr/local/tomcat
+    java_home: /usr/lib/jvm/java-17-amazon-corretto
+
+  tasks:
+    - name: Install Java 17
+      dnf:
+        name: java-17-amazon-corretto-devel
+        state: present
+
+    - name: Create tomcat user
+      user:
+        name: tomcat
+        system: true
+        shell: /sbin/nologin
+
+    - name: Create Tomcat directory
+      file:
+        path: "{{ tomcat_home }}"
+        state: directory
+        owner: tomcat
+        group: tomcat
+
+    - name: Copy and extract Tomcat
+      unarchive:
+        src: "/tmp/apache-tomcat-{{ tomcat_version }}.tar.gz"   # file on your Mac
+        dest: "{{ tomcat_home }}"
+        extra_opts: [--strip-components=1]
+        owner: tomcat
+        group: tomcat
+        creates: "{{ tomcat_home }}/bin/startup.sh"
+
+    - name: Set the HTTP port
+      replace:
+        path: "{{ tomcat_home }}/conf/server.xml"
+        regexp: 'Connector port="\d+" protocol="HTTP/1.1"'
+        replace: 'Connector port="{{ tomcat_port }}" protocol="HTTP/1.1"'
+      register: port_config
+
+    - name: Create systemd service
+      copy:
+        dest: /etc/systemd/system/tomcat.service
+        content: |
+          [Unit]
+          Description=Apache Tomcat
+          After=network.target
+
+          [Service]
+          User=tomcat
+          Environment=JAVA_HOME={{ java_home }}
+          ExecStart={{ tomcat_home }}/bin/catalina.sh run
+
+          [Install]
+          WantedBy=multi-user.target
+      register: unit_file
+
+    - name: Start and enable Tomcat
+      systemd:
+        name: tomcat
+        daemon_reload: true
+        enabled: true
+        state: "{{ 'restarted' if port_config.changed or unit_file.changed else 'started' }}"
+
+    - name: Verify Tomcat responds
+      uri:
+        url: "http://localhost:{{ tomcat_port }}"
+      register: result
+      until: result.status == 200
+      retries: 10
+      delay: 3
