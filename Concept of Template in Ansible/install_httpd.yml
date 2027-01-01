@@ -1,4 +1,5 @@
-#!/root/ansible/myansible/bin/ansible-playbook
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Installing WebServer
   hosts: all
   remote_user: ec2-user
@@ -6,19 +7,19 @@
   become_user: root
 
   vars:
-    custom_var : 123abc
+    my_name : Vivekananda Mahato
 
   tasks:
     - name: Ensure Apache is at the Latest Version
       yum:
         name: httpd
-        state: present
+        state: latest
       notify:
         - Ensure Apache is Running
        
     - name: Updating Index HTML file
       template:
-        src: index.html.j2
+        src: /etc/apache_testing/index.html.j2
         dest: /usr/share/httpd/noindex/index.html
       notify:
         - Ensure Apache restart 
@@ -33,3 +34,5 @@
       service:
         name: httpd
         state: restarted
+
+

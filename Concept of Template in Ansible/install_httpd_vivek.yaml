@@ -1,0 +1,50 @@
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
+- name: Installing WebServer
+  hosts: all
+  remote_user: ec2-user
+  become: true
+
+  vars:
+    my_name: Vivekananda Mahato
+    http_port: 8081
+
+  tasks:
+    - name: Ensure Apache is at the latest version
+      dnf:
+        name: httpd
+        state: latest
+      notify: Restart Apache
+
+    - name: Set the Apache port
+      lineinfile:
+        path: /etc/httpd/conf/httpd.conf
+        regexp: '^Listen '
+        line: "Listen {{ http_port }}"
+      notify: Restart Apache
+
+    - name: Update index.html
+      template:
+        src: /etc/apache_testing/index.html.j2   # file on your Mac
+        dest: /var/www/html/index.html
+        mode: "0644"
+
+    - name: Ensure Apache is running and enabled
+      service:
+        name: httpd
+        state: started
+        enabled: true
+
+    - name: Apply pending restarts now
+      meta: flush_handlers
+
+    - name: Verify Apache responds
+      uri:
+        url: "http://localhost:{{ http_port }}"
+        status_code: 200
+
+  handlers:
+    - name: Restart Apache
+      service:
+        name: httpd
+        state: restarted
