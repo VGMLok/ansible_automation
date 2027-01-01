@@ -1,7 +1,7 @@
 #!/Users/vgmlok/ansible-venv/bin/ansible-playbook
 
 - name: Install Docker
-  hosts: webservers
+  hosts: all
   become: yes
 
   tasks:
