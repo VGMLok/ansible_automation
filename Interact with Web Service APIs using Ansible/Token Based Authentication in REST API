@@ -1,4 +1,5 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Interact with Reqres API using token-based authentication
   hosts: webservers
   gather_facts: no

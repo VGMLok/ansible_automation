@@ -1,4 +1,5 @@
----
+#!/Users/vgmlok/ansible-venv/bin/ansible-playbook
+
 - name: Submit GET request to a REST API endpoint
   hosts: webservers
   gather_facts: no
